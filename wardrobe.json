@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": "lacoste-sneakers",
+      "name": "Белые кеды",
+      "category": "shoes",
+      "color": "white",
+      "brand": "Lacoste",
+      "photos": [
+        "sneakers.png"
+      ]
+    }
+  ],
+  "outfits": [],
+  "capsules": []
+}
