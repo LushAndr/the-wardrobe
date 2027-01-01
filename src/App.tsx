@@ -11,8 +11,8 @@ import { Catalog } from './pages/Catalog'
 import { ItemPage } from './pages/ItemPage'
 import { Outfits } from './pages/Outfits'
 import { HangerIcon } from './ui/Card'
-import { AddGuide, PublishGuide } from './ui/Guides'
-import { ItemForm } from './ui/ItemForm'
+import { AddGuide, ConnectGuide, PublishGuide } from './ui/Guides'
+import { ItemForm, newItem } from './ui/ItemForm'
 import { RailDrawer } from './ui/RailDrawer'
 
 const router = createHashRouter([{
@@ -39,7 +39,8 @@ export default function App() {
 
 function Shell() {
   const [params, setParams] = useSearchParams()
-  const { byId, rail, toastText, unpublished } = useWardrobe()
+  const { byId, rail, toastText, unpublished, connected, waiting, saving, syncError, retry } = useWardrobe()
+  const [blank, setBlank] = useState(newItem)
   const [railOpen, setRailOpen] = useState(false)
   const close = () => setParams({}, { replace: true, preventScrollReset: true })
   const show = (edit: string) => setParams({ edit }, { preventScrollReset: true })
@@ -56,7 +57,7 @@ function Shell() {
           <NavLink viewTransition to="/capsules"><Boxes />Капсулы</NavLink>
         </nav>
         <div className="top-actions">
-          <button type="button" className="icon-btn" aria-label="Добавить вещь" title="Добавить вещь" onClick={() => show('new')}><Plus /></button>
+          <button type="button" className="icon-btn" aria-label="Добавить вещь" title="Добавить вещь" onClick={() => { setBlank(newItem()); show('new') }}><Plus /></button>
           <button type="button" className="icon-btn rail-btn" title="Штанга" onClick={() => setRailOpen(true)}
             aria-label={`Штанга: ${plural(rail.length, 'вещь', 'вещи', 'вещей')}`}>
             <HangerIcon />
@@ -67,6 +68,13 @@ function Shell() {
         </div>
       </header>
       {isDemo ? <p className="notice">Это вещи для примера. Они исчезнут, когда вы добавите первое фото.</p>
+        : connected ? (syncError ? (
+          <p className="notice" role="alert">
+            {waiting > 0 && 'Изменения пока только на этом устройстве. '}{syncError}{' '}
+            <button type="button" className="text-btn" onClick={retry} disabled={saving}>Повторить</button>{' '}
+            <button type="button" className="text-btn" onClick={() => show('key')}>Ключ</button>
+          </p>
+        ) : (saving || waiting > 0) && <p className="notice" role="status">Сохраняю на GitHub…</p>)
         : unpublished > 0 && (
           <p className="notice">
             {plural(unpublished, 'изменение', 'изменения', 'изменений')} только на этом устройстве.{' '}
@@ -78,8 +86,11 @@ function Shell() {
       <ScrollRestoration getKey={(l) => (l.pathname === '/' || l.key === 'default' ? l.pathname : l.key)} />
       <AnimatePresence>
         {editing && <ItemForm key={`edit-${edit}`} item={editing} onClose={close} />}
-        {!editing && edit === 'new' && <AddGuide key="new" onClose={close} />}
-        {!editing && edit === 'publish' && <PublishGuide key="publish" onClose={close} />}
+        {!editing && edit === 'new' && (connected
+          ? <ItemForm key={blank.id} item={blank} onClose={close} onKey={() => show('key')} />
+          : <AddGuide key="new" onClose={close} onConnect={() => show('key')} />)}
+        {!editing && edit === 'key' && <ConnectGuide key="key" onClose={close} />}
+        {!editing && edit === 'publish' && <PublishGuide key="publish" onClose={close} onConnect={() => show('key')} />}
         {railOpen && <RailDrawer key="rail" onClose={() => setRailOpen(false)} />}
       </AnimatePresence>
       <div className="toast-zone" role="status">

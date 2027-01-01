@@ -5,6 +5,8 @@ const HEIGHT = 1600
 
 async function load(src: string) {
   const image = new Image()
+  // Только что добавленное фото пока лежит на GitHub: без этого браузер не даст сохранить картинку.
+  if (src.startsWith('http') && !src.startsWith(location.origin)) image.crossOrigin = 'anonymous'
   image.src = src
   await image.decode()
   return image

@@ -77,5 +77,7 @@ export function ItemImage({ item, index = 0, cutout, eager }: { item: Item; inde
   const photo = photoOf(item.photos[index])
   if (!photo) return <Garment item={item} />
   const cut = cutout && photo.cutout
+  // Серый фон и тень добавляет сборка, а пока она идёт, рисуем их здесь.
+  if (!cut && photo.fresh && photo.cutout) return <span className="photo studio"><img src={photo.url} alt="" draggable={false} /></span>
   return <img className={cut ? 'photo cut' : 'photo'} src={cut || photo.url} alt="" loading={eager ? 'eager' : 'lazy'} draggable={false} />
 }
