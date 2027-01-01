@@ -28,7 +28,7 @@ export function Catalog() {
   return (
     <>
       <header className="catalog-head">
-        <h1>{tab ? CATEGORIES[tab].label : 'Мой гардероб'}</h1>
+        <h1>{tab ? CATEGORIES[tab].label : 'The Wardrobe'}</h1>
         <p aria-live="polite">{count}</p>
       </header>
 
