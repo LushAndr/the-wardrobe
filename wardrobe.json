@@ -1,6 +1,25 @@
 {
   "items": [
     {
+      "id": "item-409a798b",
+      "name": "Футболка",
+      "category": "tee",
+      "color": "sky",
+      "material": "Хлопок",
+      "brand": "Lacoste",
+      "size": "M",
+      "seasons": [
+        "summer",
+        "spring",
+        "autumn"
+      ],
+      "notes": "",
+      "favorite": false,
+      "photos": [
+        "2027-01-02-feae9c65.png"
+      ]
+    },
+    {
       "id": "lacoste-sneakers",
       "name": "Белые кеды",
       "category": "shoes",
